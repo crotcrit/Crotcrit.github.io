@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101116">
+<title>CROTCRIT — Video Streaming</title>
+<style>
+:root{--bg:#101116;--panel:#191b23;--panel2:#222530;--text:#f5f5f7;--muted:#a8abba;--accent:#e84b65;--line:#303340}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#101116ee;backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.wrap{max-width:1100px;margin:auto;padding:16px 20px}.top{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.logo{font-weight:900;letter-spacing:2px;font-size:25px}.logo span{color:var(--accent)}
+nav{display:flex;gap:16px;flex-wrap:wrap}nav a{color:var(--muted);text-decoration:none;font-size:14px}nav a:hover{color:white}
+main{max-width:1100px;margin:auto;padding:24px 20px 60px}
+.hero{padding:34px 28px;border:1px solid var(--line);border-radius:20px;background:radial-gradient(ellipse at 85% 20%,#583040 0,transparent 45%),linear-gradient(130deg,#242631,#15161d);margin-bottom:26px}
+.eyebrow{color:#ff9aaa;font-size:12px;font-weight:700;letter-spacing:1.5px}.hero h1{font-size:clamp(28px,5vw,44px);line-height:1.1;margin:10px 0}.hero p{color:#c2c4cf;max-width:620px;margin-bottom:20px}
+.searchrow{display:flex;gap:10px;flex-wrap:wrap}.searchrow input{flex:1;min-width:190px}
+input,select,button{font:inherit;border-radius:10px;border:1px solid var(--line);padding:11px 13px;background:var(--panel2);color:var(--text)}
+button{cursor:pointer;background:var(--accent);border-color:var(--accent);font-weight:700}button.secondary{background:var(--panel2);border-color:var(--line)}
+.sectionhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:26px 0 14px}.sectionhead h2{font-size:20px;margin:0}
+.filters{display:flex;gap:8px;flex-wrap:wrap}.filters button{padding:7px 12px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.card{overflow:hidden;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.poster{height:132px;background:linear-gradient(135deg,#3b2c42,#202735);display:grid;place-items:center;color:#e9b9c3;font-size:36px}
+.cardbody{padding:13px}.card h3{font-size:16px;margin:0 0 4px}.meta{color:var(--muted);font-size:12px}.card p{color:#c5c6ce;font-size:13px;margin:8px 0 12px}
+.card button{width:100%;padding:9px}
+.empty{padding:30px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px}
+.panel{margin-top:34px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
+.panel h2{margin:0 0 6px}.hint{color:var(--muted);font-size:13px}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}.formgrid label{display:grid;gap:6px;font-size:13px;color:var(--muted)}.formgrid .full{grid-column:1/-1}
+.player{margin-top:20px;display:none}.player video{width:100%;max-height:560px;background:#000;border-radius:12px}.player h3{margin:10px 0 4px}
+footer{border-top:1px solid var(--line);color:var(--muted);text-align:center;padding:24px;font-size:12px}
+.notice{font-size:12px;color:#c7c8d0;background:#222530;padding:12px;border-radius:10px;margin-top:14px}
+@media(max-width:600px){.wrap{padding:13px 15px}main{padding:18px 15px 45px}.hero{padding:25px 19px}.formgrid{grid-template-columns:1fr}.formgrid .full{grid-column:auto}.logo{font-size:21px}}
+</style>
+</head>
+<body>
+<header><div class="wrap top">
+  <div class="logo">CROT<span>CRIT</span></div>
+  <nav><a href="#beranda">Beranda</a><a href="#katalog">Katalog</a><a href="#admin">Tambah video</a></nav>
+</div></header>
+<main id="beranda">
+  <section class="hero">
+    <div class="eyebrow">VIDEO STREAMING • DEMO</div>
+    <h1>Temukan tontonan favoritmu.</h1>
+    <p>Katalog film dan video pilihan dalam satu tempat. Tambahkan video yang kamu miliki hak untuk tayangkan.</p>
+    <div class="searchrow">
+      <input id="search" type="search" placeholder="Cari judul video..." aria-label="Cari video">
+      <select id="category" aria-label="Pilih kategori"><option value="">Semua kategori</option><option>Drama</option><option>Romansa</option><option>Thriller</option><option>Komedi</option><option>Lainnya</option></select>
+    </div>
+  </section>
+
+  <section id="katalog">
+    <div class="sectionhead"><h2>Katalog video</h2><span class="meta" id="count">2 video</span></div>
+    <div class="grid" id="videos"></div>
+    <div class="player" id="player">
+      <h3 id="playingTitle"></h3><div class="meta" id="playingMeta"></div>
+      <video id="videoPlayer" controls playsinline></video>
+      <p class="hint">Video yang dipilih diputar dari perangkat ini. Jangan unggah atau bagikan video tanpa izin pemilik dan persetujuan orang yang tampil.</p>
+    </div>
+  </section>
+
+  <section class="panel" id="admin">
+    <h2>Tambah video</h2>
+    <p class="hint">Area ini adalah demo lokal, bukan panel admin yang aman untuk website publik. Video dipilih dari perangkat dan tidak diunggah ke internet.</p>
+    <form id="addForm" class="formgrid">
+      <label>Judul video<input id="title" required maxlength="80" placeholder="Contoh: Film pendek pertama"></label>
+      <label>Kategori<select id="newCategory"><option>Drama</option><option>Romansa</option><option>Thriller</option><option>Komedi</option><option>Lainnya</option></select></label>
+      <label class="full">Deskripsi<input id="description" maxlength="180" placeholder="Deskripsi singkat video"></label>
+      <label class="full">Pilih file video<input id="file" type="file" accept="video/mp4,video/webm,video/ogg" required></label>
+      <div class="full"><button type="submit">Tambahkan ke katalog</button></div>
+    </form>
+    <div class="notice">Catatan: versi ini hanya prototipe gratis yang berjalan di browser. Untuk situs publik yang bisa diakses orang lain, diperlukan hosting, penyimpanan video, dan panel admin sisi-server. Gunakan hanya konten legal, non-eksplisit, serta materi yang kamu punya hak dan izin untuk tayangkan.</div>
+  </section>
+</main>
+<footer>© <span id="year"></span> CROTCRIT • Demo website</footer>
+<script>
+const videos=[
+ {id:1,title:"Senja di Kota",category:"Drama",description:"Contoh kartu katalog untuk film pendek.",symbol:"✦",url:""},
+ {id:2,title:"Cerita Dua Hati",category:"Romansa",description:"Contoh katalog untuk video romansa.",symbol:"♡",url:""}
+];
+let activeUrl=null;
+const grid=document.getElementById('videos');
+function render(){
+ const q=document.getElementById('search').value.toLowerCase().trim();
+ const cat=document.getElementById('category').value;
+ const list=videos.filter(v=>(!cat||v.category===cat)&&(`${v.title} ${v.description} ${v.category}`.toLowerCase().includes(q)));
+ document.getElementById('count').textContent=`${list.length} video`;
+ grid.innerHTML='';
+ if(!list.length){grid.innerHTML='<div class="empty">Belum ada video yang cocok.</div>';return}
+ list.forEach(v=>{
+  const card=document.createElement('article');card.className='card';
+  const poster=document.createElement('div');poster.className='poster';poster.textContent=v.symbol||'▶';
+  const body=document.createElement('div');body.className='cardbody';
+  const h=document.createElement('h3');h.textContent=v.title;
+  const meta=document.createElement('div');meta.className='meta';meta.textContent=v.category;
+  const p=document.createElement('p');p.textContent=v.description||'';
+  const b=document.createElement('button');b.textContent='Putar video';b.disabled=!v.url;b.style.opacity=v.url?'1':'.55';
+  b.addEventListener('click',()=>play(v));
+  body.append(h,meta,p,b);card.append(poster,body);grid.append(card);
+ });
+}
+function play(v){
+ if(!v.url)return;
+ if(activeUrl)URL.revokeObjectURL(activeUrl);
+ activeUrl=v.url.startsWith('blob:')?v.url:'';
+ const player=document.getElementById('player');
+ document.getElementById('playingTitle').textContent=v.title;
+ document.getElementById('playingMeta').textContent=v.category;
+ const el=document.getElementById('videoPlayer');el.src=v.url;player.style.display='block';player.scrollIntoView({behavior:'smooth',block:'start'});el.play().catch(()=>{});
+}
+document.getElementById('search').addEventListener('input',render);
+document.getElementById('category').addEventListener('change',render);
+document.getElementById('addForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const file=document.getElementById('file').files[0];if(!file)return;
+ if(!file.type.startsWith('video/')){alert('Pilih file video yang valid.');return}
+ const url=URL.createObjectURL(file);
+ videos.unshift({id:Date.now(),title:document.getElementById('title').value.trim(),category:document.getElementById('newCategory').value,description:document.getElementById('description').value.trim(),symbol:'▶',url});
+ e.target.reset();render();alert('Video ditambahkan ke katalog pada browser ini. Video belum diunggah ke internet.');
+});
+document.getElementById('year').textContent=new Date().getFullYear();render();
+</script>
+</body>
+</html>
